@@ -3,7 +3,7 @@ import 'dart:convert';
 import '../model/appointment_model.dart';
 
 class AppointmentService {
-  static const String baseHost = "http://10.0.2.2:5000/api/appointments";
+  static const String baseHost = "https://automation-certificate.onrender.com/api/appointments";
 
   static Future<AppointmentModel?> fetchAppointmentByStudent(String studentId) async {
     final url = Uri.parse("$baseHost/student/$studentId");

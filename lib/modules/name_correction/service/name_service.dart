@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import '../model/name_model.dart';
 
 class NameService {
-  static const String baseUrl = 'http://10.0.2.2:5000/api/students'; // ✅ Android Emulator base URL
+static const String baseUrl = 'https://automation-certificate.onrender.com/api/students';
 
   /// ✅ Fetch student profile using stored ID
   static Future<StudentModel?> getStudentById(String id) async {

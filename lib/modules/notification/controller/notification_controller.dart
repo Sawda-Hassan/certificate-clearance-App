@@ -9,7 +9,7 @@ class NotificationController extends GetxController {
 
   Future<void> fetchNotifications(String studentId) async {
     isLoading.value = true;
-    final url = Uri.parse('http://10.0.2.2:5000/api/notifications/$studentId');
+final url = Uri.parse('https://automation-certificate.onrender.com/api/notifications/$studentId');
 
     print('🔎 Fetching notifications for studentId: $studentId');
     print('🌐 GET: $url');
@@ -47,8 +47,7 @@ class NotificationController extends GetxController {
   }
 
   Future<void> markNotificationAsRead(String id) async {
-    final url = Uri.parse('http://10.0.2.2:5000/api/notifications/$id/read');
-
+final url = Uri.parse('https://automation-certificate.onrender.com/api/notifications/$id/read');
     print('📤 Marking notification as read: $id');
 
     try {

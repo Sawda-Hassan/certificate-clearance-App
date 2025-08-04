@@ -11,6 +11,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart'; // ✅ ADDED
 import 'socket_service.dart'; // ✅ Make sure the path is correct
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
@@ -66,12 +67,13 @@ Future<void> main() async {
   }
 
   // ✅ FCM init
-  await FirebaseApi().intiNotifications();
+  // await FirebaseApi().intiNotifications();
 
   // ✅ Local storage
-  
-  await GetStorage.init();
-Get.put(SocketService());
+  // await GetStorage.init();
+
+  // ✅ Socket Service
+  Get.put(SocketService());
 
   // ✅ Launch app
   runApp(const ClearanceApp());
@@ -82,35 +84,42 @@ class ClearanceApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GetMaterialApp(
-      title: 'Certificate Clearance',
-      debugShowCheckedModeBanner: false,
-      initialBinding: InitialBinding(),
-      initialRoute: AppRoutes.onboarding, // or AppRoutes.login
-      getPages: AppPages.pages,
-      theme: ThemeData(
-        scaffoldBackgroundColor: AppColors.background,
-        fontFamily: 'Roboto',
-        colorScheme: ColorScheme.fromSwatch().copyWith(
-          primary: AppColors.primary,
-          secondary: AppColors.secondary,
-        ),
-        elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+    return ScreenUtilInit(
+      designSize: const Size(393, 851), // ✅ Match your design (Pixel 5)
+      minTextAdapt: true,
+      splitScreenMode: true,
+      builder: (context, child) {
+        return GetMaterialApp(
+          title: 'Certificate Clearance',
+          debugShowCheckedModeBanner: false,
+          initialBinding: InitialBinding(),
+          initialRoute: AppRoutes.onboarding, // or AppRoutes.login
+          getPages: AppPages.pages,
+          theme: ThemeData(
+            scaffoldBackgroundColor: AppColors.background,
+            fontFamily: 'Roboto',
+            colorScheme: ColorScheme.fromSwatch().copyWith(
+              primary: AppColors.primary,
+              secondary: AppColors.secondary,
+            ),
+            elevatedButtonTheme: ElevatedButtonThemeData(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-      unknownRoute: GetPage(
-        name: '/not-found',
-        page: () => Scaffold(
-          appBar: AppBar(title: const Text('Page Not Found')),
-          body: const Center(child: Text('🚫 404 - Route not found')),
-        ),
-      ),
+          unknownRoute: GetPage(
+            name: '/not-found',
+            page: () => Scaffold(
+              appBar: AppBar(title: const Text('Page Not Found')),
+              body: const Center(child: Text('🚫 404 - Route not found')),
+            ),
+          ),
+        );
+      },
     );
   }
 }

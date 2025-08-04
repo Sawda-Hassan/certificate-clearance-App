@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 
 class ClearanceService {
-static const baseUrl = 'http://192.168.1.100:5000/api/clearance';
+static const baseUrl = 'https://automation-certificate.onrender.com/api/clearance';
 
   static Future<String?> getCurrentClearanceStatus(String studentId) async {
     final url = Uri.parse('$baseUrl/$studentId');

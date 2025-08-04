@@ -8,7 +8,7 @@ class SocketService {
 
   SocketService._internal() {
     socket = IO.io(
-      'http://10.0.2.2:5000', // ✅ Use this for Android emulator
+     'https://automation-certificate.onrender.com', // ✅ Use this for Android emulator
       IO.OptionBuilder()
           .setTransports(['websocket']) // ✅ Only use WebSocket
           .enableAutoConnect() // ✅ Automatically reconnect

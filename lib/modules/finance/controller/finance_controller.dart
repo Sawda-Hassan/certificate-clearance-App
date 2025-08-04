@@ -32,7 +32,7 @@ class FinanceController extends GetxController {
 
   void connectSocket(String studentId) {
     socket?.disconnect(); // clean up any old connection
-    socket = IO.io('http://10.0.2.2:5000', <String, dynamic>{
+socket = IO.io('https://automation-certificate.onrender.com', <String, dynamic>{
       'transports': ['websocket'],
       'autoConnect': true,
     });

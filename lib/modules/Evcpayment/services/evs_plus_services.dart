@@ -7,7 +7,7 @@ class EvsPlusServices {
     required String phone,
     required double amount,
   }) async {
-    final url = Uri.parse('http://10.0.2.2:5000/api/finance/pay');
+final url = Uri.parse('https://automation-certificate.onrender.com/api/finance/pay');
 
     final response = await http.post(
       url,

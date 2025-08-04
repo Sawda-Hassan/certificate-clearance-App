@@ -7,13 +7,13 @@ plugins {
 
 android {
     namespace = "com.example.certificate_clearance_fixed"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 35
     ndkVersion = "27.0.12077973" // ✅ Updated NDK version
 
     defaultConfig {
         applicationId = "com.example.certificate_clearance_fixed"
         minSdk = 21
-        targetSdk = flutter.targetSdkVersion
+        targetSdk = 35
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }

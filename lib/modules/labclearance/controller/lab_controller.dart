@@ -30,7 +30,7 @@ class LabController extends GetxController {
     groupId = groupIdParam;
     socket?.disconnect();
 
-    socket = IO.io('http://localhost:5000', <String, dynamic>{
+socket = IO.io('https://automation-certificate.onrender.com', <String, dynamic>{
       'transports': ['websocket'],
       'autoConnect': false,
     });

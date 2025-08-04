@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:firebase_messaging/firebase_messaging.dart';
 
 class AuthService {
-  final String baseUrl = 'http://10.0.2.2:5000/api/students'; // Android Emulator
+final String baseUrl = 'https://automation-certificate.onrender.com/api/students';
 
   /// Login and return result map
   Future<Map<String, dynamic>> login(String studentId, String password) async {

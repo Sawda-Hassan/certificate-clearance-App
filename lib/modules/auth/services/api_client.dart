@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:get_storage/get_storage.dart';
 
 class ApiClient {
-  static const String _base = 'http://10.0.2.2:5000/api';
+static const String _base = 'https://automation-certificate.onrender.com/api';
 
   // Use GetStorage to retrieve the latest token every request
   final _box = GetStorage();

@@ -42,7 +42,7 @@ class NameUploadController extends GetxController {
 
     isLoading.value = true;
 
-    final uri = Uri.parse("http://10.0.2.2:5000/api/students/upload-correction-doc");
+final uri = Uri.parse("https://automation-certificate.onrender.com/api/students/upload-correction-doc");
     final filePath = selectedFile.value!.path;
     final fileExt = filePath.split('.').last.toLowerCase();
 

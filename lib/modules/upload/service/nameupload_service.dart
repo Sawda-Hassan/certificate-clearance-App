@@ -2,7 +2,7 @@ import 'package:http/http.dart' as http;
 import '../model/nameupload_model.dart';
 
 class NameUploadService {
-  final String baseUrl = 'http://10.0.2.2:5000'; // or your local IP if real device
+final String baseUrl = 'https://automation-certificate.onrender.com';
 
   Future<bool> upload(NameUploadModel model) async {
     final uri = Uri.parse('$baseUrl/api/students/upload-correction-doc');

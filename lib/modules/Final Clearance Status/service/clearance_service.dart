@@ -4,7 +4,7 @@ import '../model/clearance_step.dart';
 
 class ClearanceService {
   // Replace with your real IP address (not localhost!)
-  static const String baseUrl = 'http://10.0.2.2:5000/api/clearance';
+static const String baseUrl = 'https://automation-certificate.onrender.com/api/clearance';
 
   // Fetches clearance steps for the student
   static Future<List<ClearanceStep>> getClearanceSteps(String studentId) async {
@@ -26,7 +26,7 @@ class ClearanceService {
 
   // Fetches the name correction status for the student
   static Future<NameCorrectionResponse> getNameCorrectionStatus(String studentId) async {
-    final url = Uri.parse('http://10.0.2.2:5000/api/student/$studentId/name-correction-status');
+final url = Uri.parse('https://automation-certificate.onrender.com/api/student/$studentId/name-correction-status');
     print('📡 Fetching from: $url');
 
     final response = await http.get(url);
