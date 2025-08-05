@@ -67,10 +67,10 @@ Future<void> main() async {
   }
 
   // ✅ FCM init
-  // await FirebaseApi().intiNotifications();
+  await FirebaseApi().intiNotifications();
 
   // ✅ Local storage
-  // await GetStorage.init();
+  await GetStorage.init();
 
   // ✅ Socket Service
   Get.put(SocketService());

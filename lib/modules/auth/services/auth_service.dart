@@ -3,9 +3,9 @@ import 'package:http/http.dart' as http;
 import 'package:firebase_messaging/firebase_messaging.dart';
 
 class AuthService {
-final String baseUrl = 'https://automation-certificate.onrender.com/api/students';
+  final String baseUrl = 'https://automation-certificate.onrender.com/api/students';
 
-  /// Login and return result map
+  /// 🔐 Login and return result map
   Future<Map<String, dynamic>> login(String studentId, String password) async {
     final response = await http.post(
       Uri.parse('$baseUrl/login'),
@@ -32,8 +32,8 @@ final String baseUrl = 'https://automation-certificate.onrender.com/api/students
     }
   }
 
-  /// Save FCM token to backend using JWT
-  Future<void> sendFcmTokenToBackend(String token) async {
+  /// 💾 Save FCM token to backend using JWT and studentId
+  Future<void> sendFcmTokenToBackend(String token, String studentId) async {
     try {
       final fcmToken = await FirebaseMessaging.instance.getToken();
 
@@ -43,12 +43,12 @@ final String baseUrl = 'https://automation-certificate.onrender.com/api/students
       }
 
       final response = await http.post(
-        Uri.parse('$baseUrl/save-fcm-token'),
+        Uri.parse('$baseUrl/fcm-token/$studentId'), // ✅ corrected URL
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
         },
-        body: jsonEncode({'fcmToken': fcmToken}),
+        body: jsonEncode({'token': fcmToken}), // ✅ backend expects 'token'
       );
 
       if (response.statusCode == 200) {
@@ -61,7 +61,7 @@ final String baseUrl = 'https://automation-certificate.onrender.com/api/students
     }
   }
 
-  /// Fetch authenticated student profile
+  /// 📥 Fetch authenticated student profile
   Future<Map<String, dynamic>?> getProfile(String token) async {
     final response = await http.get(
       Uri.parse('$baseUrl/me'),

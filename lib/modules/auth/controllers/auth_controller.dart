@@ -30,7 +30,7 @@ class AuthController extends GetxController {
       await fetchProfile();
 
       // ✅ Then save FCM token using stored JWT
-      await _authService.sendFcmTokenToBackend(token.value);
+      await _authService.sendFcmTokenToBackend(token.value, student.id);
 
       return true;
     }
