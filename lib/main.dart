@@ -1,17 +1,24 @@
-import 'package:clearance_app/api/firebase_api.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'bindings/initial_binding.dart';
-import 'constants/colors.dart';
-import 'routes/app_pages.dart';
-import 'routes/app_routes.dart';
-import 'firebase_options.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:permission_handler/permission_handler.dart';
-import 'socket_service.dart'; // ✅ Make sure the path is correct
+
+// App Imports
+import 'bindings/initial_binding.dart';
+import 'constants/colors.dart';
+import 'firebase_options.dart';
+import 'api/firebase_api.dart';
+import 'routes/app_pages.dart';
+import 'routes/app_routes.dart';
+import 'socket_service.dart';
+
+// Controllers & Screens
+import './modules/welcomeScreen/views/studentwelcomescreen.dart';
+import 'modules/auth/controllers/auth_controller.dart';
+import './modules/auth/views/login_screen.dart';
 
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
@@ -23,10 +30,10 @@ Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   print("📩 [Background] Notification: ${message.notification?.title}");
 }
 
-/// 📡 Create Android notification channel
+/// 📡 Setup Android notification channel
 Future<void> setupNotificationChannel() async {
   const AndroidNotificationChannel channel = AndroidNotificationChannel(
-    'high_importance_channel', // must match the one in FirebaseApi
+    'high_importance_channel',
     'High Importance Notifications',
     description: 'Used for important notifications',
     importance: Importance.high,
@@ -40,11 +47,8 @@ Future<void> setupNotificationChannel() async {
 
 /// 🔧 Initialize local notifications
 Future<void> initializeLocalNotifications() async {
-  const AndroidInitializationSettings androidSettings =
-      AndroidInitializationSettings('@mipmap/ic_launcher');
-
-  const InitializationSettings initSettings =
-      InitializationSettings(android: androidSettings);
+  const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+  const initSettings = InitializationSettings(android: androidSettings);
 
   await flutterLocalNotificationsPlugin.initialize(initSettings);
 }
@@ -52,41 +56,54 @@ Future<void> initializeLocalNotifications() async {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // ✅ Initialize Firebase
+  // ✅ Firebase
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
 
-  // ✅ Create notification channel + plugin
+  // ✅ Notifications
   await setupNotificationChannel();
   await initializeLocalNotifications();
 
-  // ✅ Request Android 13+ notification permission
+  // ✅ Request permission
   if (await Permission.notification.isDenied) {
     await Permission.notification.request();
   }
 
-  // ✅ FCM init
+  // ✅ FCM Notifications
   await FirebaseApi().intiNotifications();
 
-  // ✅ Local storage
-  
+  // ✅ Storage
   await GetStorage.init();
-Get.put(SocketService());
 
-  // ✅ Launch app
-  runApp(const ClearanceApp());
+  // ✅ AuthController
+  final authController = Get.put(AuthController());
+  await authController.loadFromStorage(); // load token + profile
+
+  // ✅ Socket
+  Get.put(SocketService());
+
+  runApp(ClearanceApp(isLoggedIn: authController.loggedInStudent.value != null));
 }
 
 class ClearanceApp extends StatelessWidget {
-  const ClearanceApp({super.key});
+  final bool isLoggedIn;
+
+  const ClearanceApp({super.key, required this.isLoggedIn});
 
   @override
   Widget build(BuildContext context) {
+    final student = Get.find<AuthController>().loggedInStudent.value;
+
     return GetMaterialApp(
       title: 'Certificate Clearance',
       debugShowCheckedModeBanner: false,
       initialBinding: InitialBinding(),
-      initialRoute: AppRoutes.onboarding, // or AppRoutes.login
+      home: isLoggedIn && student != null
+          ? StudentWelcomeScreen(
+              studentName: student.fullName,
+              gender: student.gender,
+            )
+          : const LoginScreen(),
       getPages: AppPages.pages,
       theme: ThemeData(
         scaffoldBackgroundColor: AppColors.background,

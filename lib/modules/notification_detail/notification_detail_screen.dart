@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../modules/notification/model/notification_model.dart';
-import '../../routes/app_routes.dart'; // ✅ Make sure this contains AppRoutes.nameUpload
+import '../../routes/app_routes.dart';
+import './name_correction_service.dart'; // <- adjust path if you store the service elsewhere
 
 class NotificationDetailScreen extends StatelessWidget {
   final NotificationModel notification;
@@ -10,6 +11,9 @@ class NotificationDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isNameCorrectionRejectedNotif =
+        notification.type == "name-correction-rejected";
+
     return Scaffold(
       backgroundColor: const Color(0xFFF4F4F4),
       appBar: AppBar(
@@ -17,10 +21,7 @@ class NotificationDetailScreen extends StatelessWidget {
         title: const Text(
           "Notification Detail",
           style: TextStyle(
-            color: Colors.white,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
+            color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
         ),
         iconTheme: const IconThemeData(color: Colors.white),
       ),
@@ -70,24 +71,49 @@ class NotificationDetailScreen extends StatelessWidget {
                   ],
                 ),
 
-                // ✅ Conditionally show Re-upload Button
-                if (notification.type == "name-correction-rejected") ...[
-                  const SizedBox(height: 30),
-                  Center(
-                    child: ElevatedButton.icon(
-                      onPressed: () {
-                        Get.toNamed(AppRoutes.nameUpload);
-                      },
-                      icon: const Icon(Icons.upload_file),
-                      label: const Text('Re-upload Document'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.orange,
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
+                // ✅ Only for "name-correction-rejected" notifications
+                if (isNameCorrectionRejectedNotif) ...[
+                  const SizedBox(height: 24),
+                  FutureBuilder<bool>(
+                    future: NameCorrectionService.canReupload(),
+                    builder: (context, snap) {
+                      if (snap.connectionState == ConnectionState.waiting) {
+                        return const Center(child: CircularProgressIndicator());
+                      }
+
+                      final canReupload = snap.data ?? false;
+
+                      if (!canReupload) {
+                        // Clean UI: hide button & show a small chip instead
+                        return Align(
+                          alignment: Alignment.centerLeft,
+                          child: Chip(
+                            label: const Text(
+                              "Re-upload disabled",
+                              style: TextStyle(color: Colors.white),
+                            ),
+                            backgroundColor: Colors.grey,
+                          ),
+                        );
+                      }
+
+                      // Backend says OK -> show enabled button
+                      return Center(
+                        child: ElevatedButton.icon(
+                          onPressed: () => Get.toNamed(AppRoutes.nameUpload),
+                          icon: const Icon(Icons.upload_file),
+                          label: const Text('Re-upload Document'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.orange,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24, vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
                 ],
               ],

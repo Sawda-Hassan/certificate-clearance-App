@@ -6,7 +6,7 @@ import 'package:get/get.dart';
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
 
-@pragma('vm:entry-point')
+@pragma('vm:entry-point') 
 Future<void> handleBackgroundMessage(RemoteMessage message) async {
   print('📩 [Background] Notification received');
   print('📩 Title: ${message.notification?.title}');
