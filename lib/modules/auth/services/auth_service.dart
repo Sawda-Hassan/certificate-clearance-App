@@ -3,75 +3,66 @@ import 'package:http/http.dart' as http;
 import 'package:firebase_messaging/firebase_messaging.dart';
 
 class AuthService {
-  final String baseUrl = 'http://10.0.2.2:5000/api/students'; // Android Emulator
+  // Use the SAME host as your sockets/web app:
+  // final String baseUrl = 'http://10.47.126.142:5000/api/students';
+  final String baseUrl = 'https://automation-certificate.onrender.com/api/students';
 
-  /// Login and return result map
+
   Future<Map<String, dynamic>> login(String studentId, String password) async {
-    final response = await http.post(
+    final res = await http.post(
       Uri.parse('$baseUrl/login'),
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'studentId': studentId,
-        'password': password,
-      }),
+      body: jsonEncode({'studentId': studentId, 'password': password}),
     );
 
-    final body = jsonDecode(response.body);
+    Map<String, dynamic> body;
+    try {
+      body = jsonDecode(res.body);
+    } catch (_) {
+      // Helpful error when the response isn’t JSON
+      throw Exception(
+          'Non-JSON response (${res.statusCode}): ${res.body.substring(0, 200)}');
+    }
 
-    if (response.statusCode == 200) {
+    if (res.statusCode == 200) {
       return {
         'success': true,
         'student': body['student'],
-        'token': body['token'],
+        'token': body['token']
       };
     } else {
-      return {
-        'success': false,
-        'message': body['message'] ?? 'Login failed',
-      };
+      return {'success': false, 'message': body['message'] ?? 'Login failed'};
     }
   }
 
-  /// Save FCM token to backend using JWT
-  Future<void> sendFcmTokenToBackend(String token) async {
-    try {
-      final fcmToken = await FirebaseMessaging.instance.getToken();
+  Future<void> sendFcmTokenToBackend(String token, String studentId) async {
+    final fcmToken = await FirebaseMessaging.instance.getToken();
+    if (fcmToken == null) return;
 
-      if (fcmToken == null) {
-        print("⚠️ FCM token is null");
-        return;
-      }
-
-      final response = await http.post(
-        Uri.parse('$baseUrl/save-fcm-token'),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode({'fcmToken': fcmToken}),
-      );
-
-      if (response.statusCode == 200) {
-        print('✅ FCM token saved successfully');
-      } else {
-        print('❌ Failed to save FCM token: ${response.body}');
-      }
-    } catch (e) {
-      print('❌ Error sending FCM token: $e');
+    final res = await http.post(
+      Uri.parse('$baseUrl/fcm-token/$studentId'), // stays under /api/students
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json'
+      },
+      body: jsonEncode({'token': fcmToken}),
+    );
+    if (res.statusCode == 200) {
+      print('✅ FCM token saved successfully');
+    } else {
+      print('❌ Failed to save FCM token: ${res.body}');
     }
   }
 
-  /// Fetch authenticated student profile
   Future<Map<String, dynamic>?> getProfile(String token) async {
-    final response = await http.get(
+    final res = await http.get(
       Uri.parse('$baseUrl/me'),
       headers: {'Authorization': 'Bearer $token'},
     );
-
-    if (response.statusCode == 200) {
-      return jsonDecode(response.body);
+    if (res.statusCode == 200) {
+      return jsonDecode(res.body);
     } else {
-      print('❌ Profile fetch failed: ${response.body}');
+      print('❌ Profile fetch failed: ${res.body}');
       return null;
     }
   }

@@ -4,18 +4,18 @@ import 'package:http/http.dart' as http;
 import '../model/examination_model.dart';
 
 class ExaminationService {
-  static const baseUrl = 'http://10.0.2.2:5000/api/examination';
+  static const baseUrl = 'https://automation-certificate.onrender.com/api/examination';
 
   static Future<EligibilityModel?> getExaminationStatus() async {
     final box = GetStorage();
     final studentId = box.read('studentId');
 
     if (studentId == null) {
-      print('⚠️ No studentId in storage.');
+      print('⚠ No studentId in storage.');
       return null;
     }
 
-    final url = Uri.parse('$baseUrl/status/$studentId'); // ✅ USE NEW ENDPOINT
+    final url = Uri.parse('$baseUrl/status/$studentId');
 
     try {
       final response = await http.get(url);

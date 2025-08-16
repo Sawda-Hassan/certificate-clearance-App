@@ -6,7 +6,7 @@ import 'package:get/get.dart';
 final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
     FlutterLocalNotificationsPlugin();
 
-@pragma('vm:entry-point') 
+@pragma('vm:entry-point')
 Future<void> handleBackgroundMessage(RemoteMessage message) async {
   print('📩 [Background] Notification received');
   print('📩 Title: ${message.notification?.title}');
@@ -24,7 +24,8 @@ class FirebaseApi {
 
     try {
       print('🔐 Requesting notification permission...');
-      NotificationSettings settings = await _firebaseMessaging.requestPermission();
+      NotificationSettings settings =
+          await _firebaseMessaging.requestPermission();
       print('🔔 Permission status: ${settings.authorizationStatus}');
 
       final fCMToken = await _firebaseMessaging.getToken();
@@ -62,7 +63,8 @@ class FirebaseApi {
         }
       }
 
-      const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+      const androidSettings =
+          AndroidInitializationSettings('@mipmap/ic_launcher');
       const initSettings = InitializationSettings(android: androidSettings);
 
       await flutterLocalNotificationsPlugin.initialize(
@@ -100,8 +102,10 @@ class FirebaseApi {
             'high_importance_channel',
             'High Importance Notifications',
             channelDescription: 'Used for important alerts',
-            importance: Importance.high,
+            importance: Importance.max, // ✅ ensure heads-up
             priority: Priority.high,
+            playSound: true, // ✅ force sound
+            enableVibration: true, // ✅ vibration on
             icon: android.smallIcon ?? '@mipmap/ic_launcher',
           ),
         ),

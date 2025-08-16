@@ -4,7 +4,7 @@ import '../model/clearanceletter_model.dart';
 
 class ClearanceLetterService {
   static Future<ClearanceLetterModel> fetchClearanceLetter(String studentId) async {
-    final url = Uri.parse('http://10.0.2.2:5000/api/clearanceletter/$studentId');
+final url = Uri.parse('https://automation-certificate.onrender.com/api/clearanceletter/$studentId');
     print('🌐 [ClearanceLetterService] Sending GET request to: $url');
 
     final response = await http.get(url);

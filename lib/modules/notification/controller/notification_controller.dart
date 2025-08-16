@@ -9,7 +9,7 @@ class NotificationController extends GetxController {
 
   Future<void> fetchNotifications(String studentId) async {
     isLoading.value = true;
-    final url = Uri.parse('http://10.0.2.2:5000/api/notifications/$studentId');
+    final url = Uri.parse('https://automation-certificate.onrender.com/api/notifications/$studentId');
 
     print('🔎 Fetching notifications for studentId: $studentId');
     print('🌐 GET: $url');
@@ -24,7 +24,7 @@ class NotificationController extends GetxController {
         final List<dynamic> data = json.decode(response.body);
 
         if (data.isEmpty) {
-          print('⚠️ No notifications found in response.');
+          print('⚠ No notifications found in response.');
         } else {
           print('📦 Notification count: ${data.length}');
         }
@@ -47,8 +47,7 @@ class NotificationController extends GetxController {
   }
 
   Future<void> markNotificationAsRead(String id) async {
-    final url = Uri.parse('http://10.0.2.2:5000/api/notifications/$id/read');
-
+    final url = Uri.parse('https://automation-certificate.onrender.com/api/notifications/$id/read');
     print('📤 Marking notification as read: $id');
 
     try {

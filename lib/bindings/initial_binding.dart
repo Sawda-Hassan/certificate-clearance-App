@@ -10,10 +10,6 @@ class InitialBinding extends Bindings {
   @override
   void dependencies() {
     Get.put(NotificationProvider());
-    
-    // ✅ AuthController + restore session from storage
-    final authController = Get.put(AuthController());
-    authController.loadFromStorage(); // 🔁 Restore token + student profile
     //Get.put(AuthController());
     Get.put(WelcomeController());
     Get.put(ChatbotBadgeController()); // ✅ Register the badge controller here

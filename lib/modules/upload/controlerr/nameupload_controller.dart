@@ -7,6 +7,9 @@ import 'package:path/path.dart';
 import 'package:mime/mime.dart';
 
 class NameUploadController extends GetxController {
+  // === Use your deployed backend ===
+  static const String _baseUrl = 'https://automation-certificate.onrender.com';
+
   // Form state
   final RxString requestedName = ''.obs;
   final RxString selectedFileName = ''.obs;
@@ -17,7 +20,7 @@ class NameUploadController extends GetxController {
 
   // Inline errors
   final RxString fileError = ''.obs;
-  final RxString nameError = ''.obs; // <- NEW: for name validation feedback
+  final RxString nameError = ''.obs; // name validation feedback
 
   bool get _hasDifferentName =>
       requestedName.value.trim().isNotEmpty &&
@@ -34,11 +37,10 @@ class NameUploadController extends GetxController {
   }
 
   // Keep "form valid" focused on structural checks.
-  // Name rules are enforced via nameError in submit path.
   bool get isFormStructurallyValid =>
       _hasDifferentName && isPdfSelected && isConfirmed.value;
 
-  /// Validate name and set error message (call on submit and optionally on change)
+  /// Validate name and set error message
   void validateName() {
     final name = requestedName.value.trim();
 
@@ -53,7 +55,7 @@ class NameUploadController extends GetxController {
     }
   }
 
-  /// Pick **PDF only**
+  /// Pick *PDF only*
   Future<void> pickFile() async {
     fileError.value = '';
     final result = await FilePicker.platform.pickFiles(
@@ -61,14 +63,11 @@ class NameUploadController extends GetxController {
       allowedExtensions: const ['pdf'],
     );
 
-    if (result == null || result.files.single.path == null) {
-      return; // user canceled
-    }
+    if (result == null || result.files.single.path == null) return;
 
     final path = result.files.single.path!;
     final file = File(path);
 
-    // Validate extension + MIME
     final extOk = path.toLowerCase().endsWith('.pdf');
     final mimeType = lookupMimeType(path);
     final mimeOk = mimeType == 'application/pdf';
@@ -88,21 +87,19 @@ class NameUploadController extends GetxController {
 
   /// Upload to server (PDF-only)
   Future<void> submit(String studentId) async {
-    // Always validate name right before submit
     validateName();
 
-    // Structural form checks (file, confirm, different from current)
     if (!isFormStructurallyValid) return;
-
-    // Block submit if name has validation errors (e.g., contains numbers)
     if (nameError.value.isNotEmpty) return;
 
     isLoading.value = true;
-    final uri =
-        Uri.parse("http://10.0.2.2:5000/api/students/upload-correction-doc");
+
+    final uri = Uri.parse(
+      '$_baseUrl/api/students/upload-correction-doc',
+    );
+
     final filePath = selectedFile.value!.path;
 
-    // Defensive check: ensure PDF again right before upload
     if (!filePath.toLowerCase().endsWith('.pdf')) {
       fileError.value =
           '❗ Only PDF files are allowed. Please upload your document in PDF format.';
@@ -124,11 +121,13 @@ class NameUploadController extends GetxController {
         );
 
       final response = await request.send();
-      final responseBody = await http.Response.fromStream(response);
+      // Optional: read body if you need to show server message
+      // final responseBody = await http.Response.fromStream(response);
 
       if (response.statusCode == 200) {
-        Get.back(); // close page (you also show success dialog in the view)
+        Get.back(); // close page on success
       } else {
+        // You can surface an error toast/dialog if you like
         // print("❌ Failed: ${response.statusCode} | ${responseBody.body}");
       }
     } catch (e) {

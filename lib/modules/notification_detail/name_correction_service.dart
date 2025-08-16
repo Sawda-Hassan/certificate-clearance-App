@@ -3,6 +3,8 @@ import 'package:http/http.dart' as http;
 import 'package:get_storage/get_storage.dart';
 
 class NameCorrectionService {
+  static const String baseUrl = 'https://automation-certificate.onrender.com';
+
   /// Returns true ONLY when backend says the student can re-upload
   /// (i.e., current status is "Rejected").
   static Future<bool> canReupload() async {
@@ -12,9 +14,8 @@ class NameCorrectionService {
 
     if (studentId == null || token == null) return false;
 
-    // ⚠️ Emulator = 10.0.2.2; Real device = your PC LAN IP (e.g. 192.168.x.x)
     final url = Uri.parse(
-      'http://10.0.2.2:5000/api/students/name-correction/can-reupload/$studentId',
+      '$baseUrl/api/students/name-correction/can-reupload/$studentId',
     );
 
     try {

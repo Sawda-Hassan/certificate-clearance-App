@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:get/get.dart';
 import '../service/LabService.dart';
 import '../../../socket_service.dart';
@@ -17,28 +18,38 @@ class LabController extends GetxController {
   IO.Socket? socket;
   String? groupId;
 
+  Timer? _poller;
+  Duration _interval = const Duration(seconds: 5);
+  String? _lastChangeToken;
+  bool _inFlight = false;
+
   @override
   void onInit() {
     super.onInit();
-    loadStatus();
-
-    // Legacy listener (if using SocketService)
+    loadStatus(silent: false);
+    _startPolling();
     SocketService().on('labStatusChanged', _handleLabStatusChanged);
+  }
+
+  @override
+  void onClose() {
+    _stopPolling();
+    socket?.disconnect();
+    SocketService().off('labStatusChanged', _handleLabStatusChanged);
+    super.onClose();
   }
 
   void connectSocket(String groupIdParam) {
     groupId = groupIdParam;
     socket?.disconnect();
 
-    socket = IO.io('http://localhost:5000', <String, dynamic>{
+    socket = IO.io('https://automation-certificate.onrender.com', <String, dynamic>{
       'transports': ['websocket'],
+      'path': '/socket.io',
       'autoConnect': false,
     });
 
     socket!.connect();
-
-    // Optionally join group room
-    // socket!.emit('joinGroup', groupId);
 
     socket!.on('labStatusChanged', (data) {
       if (data is Map && data['groupId'] == groupId) {
@@ -46,36 +57,74 @@ class LabController extends GetxController {
         issues.value = data['issues'] ?? '';
         expectedItems.value = List<String>.from(data['expectedItems'] ?? []);
         returnedItems.value = List<String>.from(data['returnedItems'] ?? []);
-        //print('[SOCKET][labStatusChanged] Updated status: ${status.value}');
       }
     });
   }
 
   void _handleLabStatusChanged(dynamic data) {
-   // print('[SOCKET] Received labStatusChanged: $data');
-    status.value = data['status'] ?? '';
-    issues.value = data['issues'] ?? '';
-  }
-
-  @override
-  void onClose() {
-    socket?.disconnect();
-    SocketService().off('labStatusChanged', _handleLabStatusChanged);
-    super.onClose();
-  }
-
-  Future<void> loadStatus() async {
-    isLoading.value = true;
-    //print('[API] Loading lab status...');
-    final res = await _svc.fetchLabStatus();
-    //print('[API] Received: $res');
-    if (res['status'] == 'Approved' || res['status'] == 'Pending' || res['status'] == 'Rejected') {
-      lab = LabModel.fromJson(res);
-      expectedItems.value = lab?.expectedItems ?? [];
-      returnedItems.value = lab?.returnedItems ?? [];
+    if (data is Map<String, dynamic>) {
+      final s = data['status']?.toString() ?? '';
+      final i = data['issues']?.toString() ?? '';
+      if (s.isNotEmpty) status.value = s;
+      if (i.isNotEmpty) issues.value = i;
     }
-    status.value = res['status'] ?? '';
-    issues.value = res['issues'] ?? '';
-    isLoading.value = false;
+    loadStatus(silent: true);
+  }
+
+  Future<void> loadStatus({bool silent = true}) async {
+    if (_inFlight) return;
+    _inFlight = true;
+
+    if (!silent) isLoading.value = true;
+    try {
+      final res = await _svc.fetchLabStatus();
+
+      final List<String> returned = (res['returnedItems'] is List)
+          ? List<String>.from(res['returnedItems'])
+              .map((e) => e.toString().trim().toLowerCase())
+              .toList()
+          : <String>[];
+      returned.sort();
+
+      final token = [
+        (res['status'] ?? '').toString(),
+        (res['issues'] ?? '').toString(),
+        returned.join(','),
+        (res['clearedAt'] ?? res['updatedAt'] ?? '').toString(),
+      ].join('|');
+
+      final changed = token != _lastChangeToken;
+      _lastChangeToken = token;
+
+      if (changed) {
+        if (res['status'] == 'Approved' ||
+            res['status'] == 'Pending' ||
+            res['status'] == 'Rejected' ||
+            res['status'] == 'Incomplete') {
+          lab = LabModel.fromJson(res);
+          expectedItems.value = lab?.expectedItems ?? [];
+          returnedItems.value = lab?.returnedItems ?? [];
+        }
+        status.value = res['status'] ?? '';
+        issues.value = res['issues'] ?? '';
+      }
+    } catch (_) {
+    } finally {
+      if (!silent) isLoading.value = false;
+      _inFlight = false;
+    }
+  }
+
+  void _startPolling() {
+    _poller?.cancel();
+    loadStatus(silent: true);
+    _poller = Timer.periodic(_interval, (timer) {
+      loadStatus(silent: true);
+    });
+  }
+
+  void _stopPolling() {
+    _poller?.cancel();
+    _poller = null;
   }
 }

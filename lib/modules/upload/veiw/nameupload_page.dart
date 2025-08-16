@@ -76,7 +76,7 @@ class NameUploadPage extends StatelessWidget {
                   style: TextStyle(fontSize: 15, fontWeight: FontWeight.w500),
                 ),
                 const Text(
-                  "High school certificate, passport, Birth certificate (PDF only)",
+                  "High school certificate, passport, Birth certificate ",
                   style: TextStyle(fontSize: 14, color: Colors.black54),
                 ),
                 const SizedBox(height: 14),

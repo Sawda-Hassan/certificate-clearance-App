@@ -3,10 +3,8 @@ import 'package:http/http.dart' as http;
 import '../model/clearance_step.dart';
 
 class ClearanceService {
-  // Replace with your real IP address (not localhost!)
-  static const String baseUrl = 'http://10.0.2.2:5000/api/clearance';
+  static const String baseUrl = 'https://automation-certificate.onrender.com/api/clearance';
 
-  // Fetches clearance steps for the student
   static Future<List<ClearanceStep>> getClearanceSteps(String studentId) async {
     final url = Uri.parse('$baseUrl/$studentId');
     print('📡 Fetching from: $url');
@@ -24,9 +22,8 @@ class ClearanceService {
     }
   }
 
-  // Fetches the name correction status for the student
   static Future<NameCorrectionResponse> getNameCorrectionStatus(String studentId) async {
-    final url = Uri.parse('http://10.0.2.2:5000/api/student/$studentId/name-correction-status');
+    final url = Uri.parse('https://automation-certificate.onrender.com/api/student/$studentId/name-correction-status');
     print('📡 Fetching from: $url');
 
     final response = await http.get(url);
@@ -41,9 +38,8 @@ class ClearanceService {
   }
 }
 
-// Model for name correction status response
 class NameCorrectionResponse {
-  final String status; // 'approved', 'pending', 'rejected'
+  final String status;
 
   NameCorrectionResponse({required this.status});
 

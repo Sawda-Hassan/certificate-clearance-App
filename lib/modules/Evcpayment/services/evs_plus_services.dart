@@ -2,31 +2,36 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class EvsPlusServices {
+  static const String _baseUrl =
+      'https://automation-certificate.onrender.com/api/finance/pay';
+
+  /// Handles WaafiPay payment for graduation fees.
   Future<Map<String, dynamic>> payByWaafiPay({
     required String studentId,
     required String phone,
     required double amount,
   }) async {
-    final url = Uri.parse('http://10.0.2.2:5000/api/finance/pay');
+    final Uri url = Uri.parse(_baseUrl);
 
-    final response = await http.post(
+    final Map<String, dynamic> payload = {
+      'studentId': studentId,
+      'phone': phone,
+      'amount': amount,
+      'description': 'Graduation Fee Payment',
+    };
+
+    final http.Response response = await http.post(
       url,
       headers: {'Content-Type': 'application/json'},
-      body: jsonEncode({
-        'studentId': studentId,
-        'phone': phone,
-        'amount': amount,
-        'description': 'Graduation Fee Payment'
-      }),
+      body: jsonEncode(payload),
     );
 
-    // ✅ Debug the raw response
-    //print('🔁 WaafiPay Raw Response: ${response.body}');
-
     if (response.statusCode == 200) {
-      return jsonDecode(response.body);
+      return jsonDecode(response.body) as Map<String, dynamic>;
     } else {
-      throw Exception('Payment failed: ${response.body}');
+      throw Exception(
+        'Payment failed [${response.statusCode}]: ${response.body}',
+      );
     }
   }
 }

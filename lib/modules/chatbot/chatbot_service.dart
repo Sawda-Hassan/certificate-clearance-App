@@ -5,8 +5,11 @@ import './chat_message_model.dart';
 
 class ChatbotService {
   final box = GetStorage();
-  final String baseUrl = 'http://10.39.78.218:5000/api/chat';
- // 🔝 Use real IP if on physical device
+  // final String baseUrl = 'http://10.39.78.218:5000/api/chat';
+  // final String baseUrl = 'http://10.47.126.142:5000/api/chat';
+  final String baseUrl = 'https://automation-certificate.onrender.com/api/chat';
+
+  // 🔝 Use real IP if on physical device
 
   /// 🔑 Get the currently logged in student ID from local storage
   String get currentStudentId => box.read('id') ?? '';

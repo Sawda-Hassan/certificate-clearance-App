@@ -3,7 +3,9 @@ import 'package:http/http.dart' as http;
 import '../model/name_model.dart';
 
 class NameService {
-  static const String baseUrl = 'http://10.0.2.2:5000/api/students'; // ✅ Android Emulator base URL
+  // ✅ Use deployed backend
+  static const String baseUrl =
+      'https://automation-certificate.onrender.com/api/students';
 
   /// ✅ Fetch student profile using stored ID
   static Future<StudentModel?> getStudentById(String id) async {
@@ -29,9 +31,11 @@ class NameService {
   }
 
   /// ✅ Toggle name correction request (Yes / No)
-  static Future<bool> toggleNameCorrection(String studentId, bool requested) async {
+  static Future<bool> toggleNameCorrection(
+      String studentId, bool requested) async {
     try {
-      final url = Uri.parse('$baseUrl/request-name-correction-toggle'); // ✅ Correct backend route
+      final url = Uri.parse(
+          '$baseUrl/request-name-correction-toggle'); // ✅ Correct backend route
       final body = jsonEncode({
         'studentId': studentId,
         'requested': requested,

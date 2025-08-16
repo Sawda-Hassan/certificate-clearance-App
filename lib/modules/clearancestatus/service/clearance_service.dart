@@ -1,25 +1,36 @@
 // services/clearance_service.dart
-import 'package:http/http.dart' as http;
 import 'dart:convert';
+import 'package:http/http.dart' as http;
 
 class ClearanceService {
-static const baseUrl = 'http://192.168.1.100:5000/api/clearance';
+  static const String _baseUrl =
+      'https://automation-certificate.onrender.com/api/clearance';
 
+  /// Fetches the first clearance section that is not yet approved.
+  /// Returns the section name (e.g., 'library') or `null` if all are approved or on error.
   static Future<String?> getCurrentClearanceStatus(String studentId) async {
-    final url = Uri.parse('$baseUrl/$studentId');
+    final Uri url = Uri.parse('$_baseUrl/$studentId');
+
     try {
-      final res = await http.get(url);
-      if (res.statusCode == 200) {
-        final data = jsonDecode(res.body);
-        // Find first non-approved section
-        final keys = ['faculty', 'library', 'lab', 'finance', 'examination'];
-        for (final key in keys) {
-          if (data[key]['status'] != 'Approved') return key;
+      final http.Response res = await http.get(url);
+
+      if (res.statusCode != 200) return null;
+
+      final Map<String, dynamic> data = jsonDecode(res.body);
+
+      const sections = ['faculty', 'library', 'lab', 'finance', 'examination'];
+
+      for (final section in sections) {
+        final sectionData = data[section];
+        if (sectionData is Map && sectionData['status'] != 'Approved') {
+          return section;
         }
       }
     } catch (e) {
-      //print('Error fetching clearance: $e');
+      // Optionally log the error
+      // debugPrint('Error fetching clearance status: $e');
     }
+
     return null;
   }
 }

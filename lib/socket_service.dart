@@ -1,4 +1,5 @@
 import 'package:socket_io_client/socket_io_client.dart' as IO;
+import 'package:get_storage/get_storage.dart';
 
 class SocketService {
   static final SocketService _instance = SocketService._internal();
@@ -7,61 +8,75 @@ class SocketService {
   late IO.Socket socket;
 
   SocketService._internal() {
+    const baseUrl = 'https://automation-certificate.onrender.com';
+    // const baseUrl = 'http://10.47.126.142:5000'; // ✅ same as web
+
     socket = IO.io(
-      'http://10.0.2.2:5000', // ✅ Use this for Android emulator
-      IO.OptionBuilder()
-          .setTransports(['websocket']) // ✅ Only use WebSocket
-          .enableAutoConnect() // ✅ Automatically reconnect
-          .build(),
+      baseUrl,
+      <String, dynamic>{
+        'transports': ['websocket'],
+        'path': '/socket.io',
+        'autoConnect': true,
+        'reconnection': true,
+        'reconnectionAttempts': 20,
+        'reconnectionDelay': 500,
+        'timeout': 15000,
+      },
     );
 
-    // ✅ Register all event listeners BEFORE connecting
     socket.onConnect((_) {
       print('[SOCKET] ✅ Connected!');
+      joinFromStorage(); // re-join every connect
     });
 
-    socket.onConnectError((err) {
-      print('[SOCKET] ❌ Connect Error: $err');
-    });
+    socket.onConnectError((err) => print('[SOCKET] ❌ Connect Error: $err'));
+    socket.onError((err) => print('[SOCKET] ❌ General Error: $err'));
+    socket.onDisconnect((_) => print('[SOCKET] 🔌 Disconnected!'));
 
-    socket.onError((err) {
-      print('[SOCKET] ❌ General Error: $err');
-    });
+    // Debug while testing:
+    // socket.onAny((event, data) => print('[SOCKET DEBUG] $event → $data'));
 
-    socket.onDisconnect((_) {
-      print('[SOCKET] 🔌 Disconnected!');
-    });
-
-    socket.onAny((event, data) {
-      print('[SOCKET DEBUG] $event → $data');
-    });
-
-    // ✅ Finally, connect
     socket.connect();
   }
 
-  /// Wait until connected before registering listener
-  void waitUntilConnectedAndListen(String event, void Function(dynamic) handler) {
+  /// Join exactly ONE stable room: the student's Mongo _id.
+  void joinFromStorage() {
+    final box = GetStorage();
+    final mongoId = box.read('id')?.toString(); // MUST be Mongo _id
+
+    // 🔴 IMPORTANT: Only join the mongoId room (server emits to this)
+    final rooms = [mongoId].where((id) => id != null && id.isNotEmpty).toList();
+
+    void doJoin() {
+      if (rooms.isNotEmpty) {
+        emit('joinRooms', rooms);
+        print('[SOCKET] 📌 Joined rooms: $rooms');
+      } else {
+        print('[SOCKET] ⚠ No room to join (missing Mongo _id in storage)');
+      }
+    }
+
     if (socket.connected) {
-      print('[SOCKET] 🔔 Already connected. Listening to $event now');
-      on(event, handler);
+      doJoin();
     } else {
-      print('[SOCKET] ⏳ Waiting to connect before listening to $event');
-      socket.onConnect((_) {
-        print('[SOCKET] 🔔 Connected. Now listening to $event');
-        on(event, handler);
-      });
+      socket.on('connect', (_) => doJoin()); // use 'connect' event; no once()
     }
   }
 
-  /// Register a listener for a socket event
+  /// Register listener (ensure only one handler per event).
+  void waitUntilConnectedAndListen(
+      String event, void Function(dynamic) handler) {
+    on(event, handler); // attach now (handlers survive reconnects)
+    if (!socket.connected) socket.connect();
+  }
+
   void on(String event, void Function(dynamic) handler) {
-    socket.off(event); // remove previous
+    // ✅ remove ALL previous handlers for this event to avoid duplicates
+    socket.off(event);
     socket.on(event, handler);
     print('[SOCKET] 🟢 Registered listener for $event');
   }
 
-  /// Stop listening to a socket event
   void off(String event, [void Function(dynamic)? handler]) {
     if (handler != null) {
       socket.off(event, handler);
@@ -70,13 +85,11 @@ class SocketService {
     }
   }
 
-  /// Emit a socket event with data
   void emit(String event, dynamic data) {
     print('[SOCKET] 🚀 Emitting $event with data: $data');
     socket.emit(event, data);
   }
 
-  /// Disconnect the socket
   void disconnect() {
     print('[SOCKET] 🔌 Manually disconnecting socket');
     socket.disconnect();

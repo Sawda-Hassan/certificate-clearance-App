@@ -3,7 +3,10 @@ import 'package:http/http.dart' as http;
 import 'package:get_storage/get_storage.dart';
 
 class ApiClient {
-  static const String _base = 'http://10.0.2.2:5000/api';
+static const String _base = 'https://automation-certificate.onrender.com/api';
+  // static const String _base = 'http://10.0.2.2:5000/api';
+  // static const String _base =
+  //     'http://10.47.126.142:5000/api'; // ✅ SAME as web + sockets
 
   // Use GetStorage to retrieve the latest token every request
   final _box = GetStorage();
@@ -20,7 +23,7 @@ class ApiClient {
       headers: _headers(),
       body: jsonEncode(body ?? {}),
     );
-    //print('⬅️ [ApiClient] POST $url ← status ${res.statusCode}');
+    //print('⬅ [ApiClient] POST $url ← status ${res.statusCode}');
     return _wrap(res);
   }
 
@@ -32,7 +35,7 @@ class ApiClient {
       Uri.parse(url),
       headers: _headers(),
     );
-    //print('⬅️ [ApiClient] GET $url ← status ${res.statusCode}');
+    //print('⬅ [ApiClient] GET $url ← status ${res.statusCode}');
     return _wrap(res);
   }
 
@@ -40,7 +43,7 @@ class ApiClient {
   Map<String, String> _headers() {
     final tokenValue = _box.read('token') ?? '';
     if (tokenValue.isEmpty) {
-      //print('⚠️ [ApiClient] WARNING: token is EMPTY');
+      //print('⚠ [ApiClient] WARNING: token is EMPTY');
     } else {
       //print('🔑 [ApiClient] sending token: ${tokenValue.toString().substring(0, 20)}...');
     }

@@ -3,7 +3,8 @@ import 'package:http_parser/http_parser.dart';
 import '../model/nameupload_model.dart';
 
 class NameUploadService {
-  final String baseUrl = 'http://10.0.2.2:5000'; // use LAN IP for real device
+  // === Use your deployed backend ===
+  final String baseUrl = 'https://automation-certificate.onrender.com';
 
   Future<bool> upload(NameUploadModel model) async {
     final uri = Uri.parse('$baseUrl/api/students/upload-correction-doc');
@@ -23,10 +24,7 @@ class NameUploadService {
 
     try {
       final response = await request.send();
-      if (response.statusCode != 200) {
-        // final body = await response.stream.bytesToString();
-        // print('❌ Server error: $body');
-      }
+      // Optional: final body = await response.stream.bytesToString();
       return response.statusCode == 200;
     } catch (e) {
       // print('❌ Upload exception: $e');
